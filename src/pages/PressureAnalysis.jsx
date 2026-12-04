@@ -9,6 +9,7 @@ import LoadingState from '../components/ui/LoadingState';
 import ErrorState from '../components/ui/ErrorState';
 import TooltipInfo from '../components/ui/TooltipInfo';
 import PressureChart from '../components/charts/PressureChart';
+import PressureLeakageVisualizer from '../components/charts/PressureLeakageVisualizer';
 import { formatPressure, formatTimestamp } from '../utils/formatters';
 
 const RANGES = ['1h', '6h', '24h', '7d'];
@@ -40,6 +41,7 @@ export default function PressureAnalysis() {
   const { demoMode, apiBaseUrl, pressureUnit } = useApp();
   const [range, setRange] = useState('1h');
   const [sessionId, setSessionId] = useState('sess-hold-01');
+  const [chartTab, setChartTab] = useState('visualizer'); // 'visualizer' | 'trend'
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -110,66 +112,96 @@ export default function PressureAnalysis() {
         />
       </div>
 
-      {/* Session Selector & Chart */}
+      {/* Interactive Pressure Leakage Visualizer / Hold-Test Trend */}
       <DataCard
-        title={`Pressure-Over-Time & Closed-Valve Baseline (${pressureUnit})`}
-        subtitle="Annotated with valve open/close, suspected leak onset, and post-repair retest markers"
+        title={chartTab === 'visualizer' ? 'Pressure Leakage Visualizer' : `Hold-Test Trend (${pressureUnit})`}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="session-select" className="sr-only">
-              Select Hold Test Session
-            </label>
-            <select
-              id="session-select"
-              value={sessionId}
-              onChange={(e) => setSessionId(e.target.value)}
-              className="h-9 rounded-xl border-2 border-[#335441] bg-white px-2.5 text-xs font-bold text-[#335441] focus:outline-none"
-            >
-              {(data?.sessions || []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
             <div className="flex items-center gap-1 rounded-xl border-2 border-[#335441] bg-white p-1">
-              {RANGES.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRange(r)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
-                    range === r ? 'bg-[#00311e] text-[#fef7e5] border border-[#335441]' : 'text-[#335441]/65 hover:text-[#335441]'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setChartTab('visualizer')}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  chartTab === 'visualizer' ? 'bg-[#00311e] text-[#fef7e5]' : 'text-[#335441] hover:bg-[#fef7e5]'
+                }`}
+              >
+                Orifice Visualizer
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartTab('trend')}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  chartTab === 'trend' ? 'bg-[#00311e] text-[#fef7e5]' : 'text-[#335441] hover:bg-[#fef7e5]'
+                }`}
+              >
+                Hold-Test Trend
+              </button>
             </div>
+
+            {chartTab === 'trend' && (
+              <>
+                <label htmlFor="session-select" className="sr-only">
+                  Select Hold Test Session
+                </label>
+                <select
+                  id="session-select"
+                  value={sessionId}
+                  onChange={(e) => setSessionId(e.target.value)}
+                  className="h-8 rounded-xl border-2 border-[#335441] bg-white px-2.5 text-xs font-bold text-[#335441] focus:outline-none"
+                >
+                  {(data?.sessions || []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-1 rounded-xl border-2 border-[#335441] bg-white p-1">
+                  {RANGES.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setRange(r)}
+                      className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
+                        range === r ? 'bg-[#00311e] text-[#fef7e5] border border-[#335441]' : 'text-[#335441]/65 hover:text-[#335441]'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         }
       >
-        <PressureChart
-          data={data?.pressureSeries || []}
-          unit={pressureUnit}
-          loading={loading}
-          error={error}
-          onRetry={loadData}
-          height={300}
-        />
+        {chartTab === 'visualizer' ? (
+          <PressureLeakageVisualizer />
+        ) : (
+          <>
+            <PressureChart
+              data={data?.pressureSeries || []}
+              unit={pressureUnit}
+              loading={loading}
+              error={error}
+              onRetry={loadData}
+              height={280}
+            />
 
-        {annotatedEvents.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-[#335441]/15 pt-3">
-            <span className="text-[11px] font-bold text-[#335441]/70">Annotated events:</span>
-            {annotatedEvents.map((ev) => (
-              <span
-                key={`${ev.timestamp}-${ev.annotation}`}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#335441] bg-[#AAB883] px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00311e]" />
-                {ev.annotation} ({ev.label})
-              </span>
-            ))}
-          </div>
+            {annotatedEvents.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-[#335441]/15 pt-3">
+                <span className="text-[11px] font-bold text-[#335441]/70">Annotated events:</span>
+                {annotatedEvents.map((ev) => (
+                  <span
+                    key={`${ev.timestamp}-${ev.annotation}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#335441] bg-[#AAB883] px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00311e]" />
+                    {ev.annotation} ({ev.label})
+                  </span>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </DataCard>
 
