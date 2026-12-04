@@ -49,23 +49,18 @@ export default function LeakDetection() {
   return (
     <div className="space-y-5">
       {/* Technical Method Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border-2 border-[#335441] bg-[#00311e] p-4 text-xs text-[#335441] nb-shadow">
-        <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#335441]" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-display text-sm font-extrabold text-[#335441]">
-            Acoustic Localization Method: GCC-PHAT (Generalized Cross-Correlation with Phase Transform)
-            <TooltipInfo
-              term="GCC-PHAT"
-              explanation="Computes time-difference-of-arrival (TDOA) between microphone pairs with phase whitening to estimate likely source direction in reverberant environments."
-            />
-          </p>
-          <p className="font-medium leading-relaxed">
-            The 4-channel planar INMP441 array (audible band ~60 Hz – 15 kHz) estimates relative arrival-time differences
-            to infer a likely direction or candidate region. A planar array has front/back ambiguity and weak range
-            observability, so Zephra reports directional cues rather than exact 3D coordinates or guaranteed distance.
-            A sound anomaly alone is never treated as proof of an air leak without pressure corroboration.
-          </p>
-        </div>
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-[#335441] bg-[#AAB883] px-4 py-3 text-xs text-[#00311e] nb-shadow">
+        <Info className="h-4 w-4 shrink-0 text-[#00311e]" aria-hidden="true" />
+        <p className="font-bold">
+          GCC-PHAT 2D Direction (60 Hz – 15 kHz)
+          <TooltipInfo
+            term="GCC-PHAT"
+            explanation="Computes time-difference-of-arrival (TDOA) between microphone pairs with phase whitening to estimate likely source direction. Planar arrays have front/back ambiguity and weak range observability."
+          />
+          <span className="ml-2 font-medium text-[#00311e]/85">
+            • Directional cue only; requires pressure decay corroboration.
+          </span>
+        </p>
       </div>
 
       {/* Visual Array + 2D Localization + Camera */}

@@ -133,12 +133,9 @@ export default function MaintenanceLogs() {
   return (
     <div className="space-y-5">
       {demoMode && (
-        <div className="flex items-start gap-2.5 rounded-xl border-2 border-[#335441] bg-[#00311e] p-3.5 text-xs font-medium text-[#335441] nb-shadow">
-          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-[#335441]" aria-hidden="true" />
-          <p>
-            <strong>Frontend-Only Demo State:</strong> Status updates, notes, and post-repair retests work interactively
-            for demonstration, but are <strong>not persisted</strong> to a backend database in Demo Mode.
-          </p>
+        <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#335441] bg-[#AAB883] px-4 py-2.5 text-xs font-bold text-[#00311e] nb-shadow">
+          <FlaskConical className="h-4 w-4 shrink-0 text-[#00311e]" aria-hidden="true" />
+          <span>Demo State • Updates are local and not persisted to a backend.</span>
         </div>
       )}
 
@@ -196,8 +193,8 @@ export default function MaintenanceLogs() {
                   onClick={() => setStatusFilter(st)}
                   className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#335441] px-3 py-1 text-xs font-bold transition-all ${
                     active
-                      ? 'bg-[#335441] text-[#00311e] nb-shadow'
-                      : 'bg-white text-[#335441] hover:bg-[#00311e] hover:text-[#fef7e5]'
+                      ? 'bg-[#AAB883] text-[#00311e] nb-shadow'
+                      : 'bg-white text-[#335441] hover:bg-[#fef7e5]'
                   }`}
                 >
                   <span>{st}</span>
@@ -268,7 +265,7 @@ export default function MaintenanceLogs() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b-2 border-[#335441] bg-[#00311e] text-[11px] font-extrabold uppercase tracking-wider text-[#335441]">
+              <thead className="border-b-2 border-[#335441] bg-[#AAB883] text-[11px] font-extrabold uppercase tracking-wider text-[#00311e]">
                 <tr>
                   <th className="px-4 py-3">Asset &amp; Location</th>
                   <th className="px-4 py-3">Evidence</th>
@@ -281,7 +278,7 @@ export default function MaintenanceLogs() {
               </thead>
               <tbody className="divide-y-2 divide-[#335441]/15">
                 {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#00311e] hover:text-[#fef7e5]/30 transition-colors">
+                  <tr key={log.id} className="hover:bg-[#fef7e5] transition-colors">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-extrabold text-[#335441]">{log.assetId}</span>
@@ -316,7 +313,7 @@ export default function MaintenanceLogs() {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#335441] bg-[#00311e] text-[10px] font-extrabold text-[#335441]">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#335441] bg-[#AAB883] text-[10px] font-extrabold text-[#00311e]">
                           {getInitials(log.assignedTechnician)}
                         </span>
                         <span className="font-bold text-[#335441]">{log.assignedTechnician || 'Unassigned'}</span>
@@ -329,7 +326,7 @@ export default function MaintenanceLogs() {
                       <button
                         type="button"
                         onClick={() => openDetail(log)}
-                        className="nb-btn inline-flex items-center gap-1.5 bg-[#00311e] px-3 py-1.5 text-[11px] font-bold text-[#335441]"
+                        className="nb-btn inline-flex items-center gap-1.5 bg-[#00311e] px-3 py-1.5 text-[11px] font-bold text-[#fef7e5]"
                       >
                         <ClipboardCheck className="h-3.5 w-3.5" />
                         Inspect / Update
@@ -417,7 +414,7 @@ export default function MaintenanceLogs() {
             </div>
 
             {editStatus === 'Verified' && (
-              <label className="flex items-center gap-2 rounded-xl border-2 border-[#335441] bg-[#00311e] px-3 py-2.5 text-[11px] font-bold text-[#335441]">
+              <label className="flex items-center gap-2 rounded-xl border-2 border-[#335441] bg-[#AAB883] px-3 py-2.5 text-[11px] font-bold text-[#00311e]">
                 <input
                   type="checkbox"
                   checked={confirmRetest}

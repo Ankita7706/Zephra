@@ -41,7 +41,7 @@ export default function StatCard({
         )}
       </div>
       {(subtitle || badge) && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#335441]/15 pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-[#335441]/75">{subtitle}</span>
           {badge && <StatusBadge variant={badgeVariant}>{badge}</StatusBadge>}
         </div>

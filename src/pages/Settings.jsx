@@ -1,9 +1,34 @@
 import React, { useState } from 'react';
-import { Save, ShieldCheck, Server } from 'lucide-react';
+import { Save, ShieldCheck, Server, Lock, Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DEFAULT_API_BASE_URL } from '../services/api';
 import DataCard from '../components/ui/DataCard';
 import StatusBadge from '../components/ui/StatusBadge';
+
+const UNIT_OPTIONS = [
+  { value: 'kPa', label: 'kPa (Kilopascals)' },
+  { value: 'bar', label: 'bar' },
+  { value: 'psi', label: 'psi' },
+];
+
+function ToggleSwitch({ checked, onChange, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`inline-flex h-7 w-14 shrink-0 items-center rounded-full border-2 border-[#335441] p-0.5 transition-colors ${
+        checked ? 'bg-[#AAB883] justify-end' : 'bg-[#fef7e5] justify-start'
+      }`}
+    >
+      <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#335441] bg-[#00311e] text-[8px] font-extrabold text-[#fef7e5]">
+        {checked ? 'ON' : ''}
+      </span>
+    </button>
+  );
+}
 
 export default function Settings() {
   const {
@@ -47,32 +72,40 @@ export default function Settings() {
         {/* Plant & Units */}
         <DataCard title="Plant, Units & Energy Tariff" subtitle="Display preferences for this operator session">
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border-2 border-[#335441] bg-[#00311e] p-3">
-              <span className="text-[11px] font-bold text-[#335441]/75">Active Site</span>
-              <p className="font-display mt-0.5 text-sm font-extrabold text-[#335441]">{selectedPlant.name}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-[#335441]/75">{selectedPlant.notes}</p>
+            <div className="rounded-xl border-2 border-[#335441] bg-[#AAB883] p-3.5 text-[#00311e]">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#00311e]/80">
+                Active Site
+              </span>
+              <p className="font-display mt-0.5 text-sm font-extrabold text-[#00311e]">{selectedPlant.name}</p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#00311e]/85">{selectedPlant.notes}</p>
             </div>
 
             <div>
-              <label className="block font-bold text-[#335441]">
-                Pressure Display Unit
-                <select
-                  value={pressureUnit}
-                  onChange={(e) => {
-                    setPressureUnit(e.target.value);
-                    addToast({ title: `Pressure unit set to ${e.target.value}`, variant: 'info' });
-                  }}
-                  className="mt-1 w-full rounded-xl border-2 border-[#335441] bg-white px-3 py-2 text-xs font-bold text-[#335441] focus:outline-none"
-                >
-                  <option value="kPa">kPa (Kilopascals)</option>
-                  <option value="bar">bar</option>
-                  <option value="psi">psi</option>
-                </select>
-              </label>
+              <span className="block font-bold text-[#00311e]">Pressure Display Unit</span>
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {UNIT_OPTIONS.map((opt) => {
+                  const active = pressureUnit === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setPressureUnit(opt.value);
+                        addToast({ title: `Pressure unit set to ${opt.value}`, variant: 'info' });
+                      }}
+                      className={`nb-btn py-2 px-2 text-center text-[11px] font-bold ${
+                        active ? 'bg-[#00311e] text-[#fef7e5]' : 'bg-white text-[#00311e]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>
-              <label className="block font-bold text-[#335441]">
+              <label className="block font-bold text-[#00311e]">
                 Default Electricity Tariff (₹/kWh)
                 <input
                   type="number"
@@ -80,7 +113,7 @@ export default function Settings() {
                   step="0.5"
                   value={tariffDraft}
                   onChange={(e) => setTariffDraft(e.target.value)}
-                  className="mt-1 w-full rounded-xl border-2 border-[#335441] bg-white px-3 py-2 font-mono text-xs font-bold text-[#335441] focus:bg-[#fef7e5] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border-2 border-[#335441] bg-white px-3 py-2 font-mono text-xs font-bold text-[#00311e] focus:bg-[#fef7e5] focus:outline-none"
                 />
               </label>
             </div>
@@ -94,18 +127,17 @@ export default function Settings() {
           action={<StatusBadge variant={demoMode ? 'info' : 'success'}>{demoMode ? 'Demo Mode' : 'API Mode'}</StatusBadge>}
         >
           <form onSubmit={handleSaveConnection} className="space-y-4 text-xs">
-            <label className="flex items-center justify-between rounded-xl border-2 border-[#335441] bg-[#00311e] px-3.5 py-2.5 text-[#fef7e5]">
+            <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#335441] bg-[#00311e] px-4 py-3 text-[#fef7e5]">
               <div>
-                <span className="block font-extrabold text-[#335441]">Demo Mode</span>
-                <span className="text-[11px] font-medium text-[#335441]/80">
+                <span className="block font-display text-sm font-extrabold text-[#fef7e5]">Demo Mode</span>
+                <span className="text-[11px] font-medium text-[#AAB883]">
                   Use clearly labelled synthetic demo data when no backend is connected
                 </span>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={demoMode}
-                onChange={(e) => {
-                  const next = e.target.checked;
+                label="Toggle Demo Mode"
+                onChange={(next) => {
                   setDemoMode(next);
                   addToast({
                     title: next ? 'Demo Mode enabled' : 'Demo Mode disabled',
@@ -115,32 +147,31 @@ export default function Settings() {
                     variant: 'info',
                   });
                 }}
-                className="h-4 w-4 accent-[#335441]"
               />
-            </label>
+            </div>
 
             <div>
-              <label className="block font-bold text-[#335441]">
+              <label className="block font-bold text-[#00311e]">
                 Backend API Base URL
-                <div className="relative mt-1">
-                  <Server className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#335441]" />
+                <div className="relative mt-1.5">
+                  <Server className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#00311e]" />
                   <input
                     type="url"
                     value={urlDraft}
                     onChange={(e) => setUrlDraft(e.target.value)}
                     placeholder={DEFAULT_API_BASE_URL || 'http://localhost:8000 (leave empty for Demo Mode)'}
-                    className="w-full rounded-xl border-2 border-[#335441] bg-white pl-8 pr-3 py-2 font-mono text-xs font-bold text-[#335441] focus:bg-[#fef7e5] focus:outline-none"
+                    className="w-full rounded-xl border-2 border-[#335441] bg-white pl-8 pr-3 py-2 font-mono text-xs font-bold text-[#00311e] focus:bg-[#fef7e5] focus:outline-none"
                   />
                 </div>
               </label>
-              <p className="mt-1 text-[11px] font-medium text-[#335441]/70">
+              <p className="mt-1.5 text-[11px] font-medium text-[#335441]/75">
                 Failed real API calls will surface explicit error states rather than falling back silently to fake data.
               </p>
             </div>
 
             <button
               type="submit"
-              className="nb-btn inline-flex items-center gap-1.5 bg-[#335441] px-4 py-2 text-xs font-bold text-white"
+              className="nb-btn inline-flex items-center gap-1.5 bg-[#00311e] px-4 py-2 text-xs font-bold text-[#fef7e5]"
             >
               <Save className="h-3.5 w-3.5" />
               Save Preferences
@@ -151,26 +182,28 @@ export default function Settings() {
 
       {/* Notifications & Alert Thresholds */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <DataCard title="Notification Preferences" subtitle="Operator alert channels (UI session)">
-          <div className="space-y-2.5 text-xs">
-            <label className="flex items-center justify-between rounded-xl border-2 border-[#335441] bg-white px-3.5 py-2.5">
-              <span className="font-bold text-[#335441]">Notify on suspected leak or consistent decay</span>
-              <input
-                type="checkbox"
+        <DataCard
+          title="Notification Preferences"
+          subtitle="Operator alert channels (UI session)"
+          action={<Bell className="h-4 w-4 text-[#00311e]" />}
+        >
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#335441] bg-white px-3.5 py-2.5 hover:bg-[#fef7e5]/60 transition-colors">
+              <span className="font-bold text-[#00311e]">Notify on suspected leak or consistent decay</span>
+              <ToggleSwitch
                 checked={notifyLeak}
-                onChange={(e) => setNotifyLeak(e.target.checked)}
-                className="h-4 w-4 accent-[#335441]"
+                label="Notify on suspected leak"
+                onChange={setNotifyLeak}
               />
-            </label>
-            <label className="flex items-center justify-between rounded-xl border-2 border-[#335441] bg-white px-3.5 py-2.5">
-              <span className="font-bold text-[#335441]">Notify on device or stream disconnection</span>
-              <input
-                type="checkbox"
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#335441] bg-white px-3.5 py-2.5 hover:bg-[#fef7e5]/60 transition-colors">
+              <span className="font-bold text-[#00311e]">Notify on device or stream disconnection</span>
+              <ToggleSwitch
                 checked={notifyOffline}
-                onChange={(e) => setNotifyOffline(e.target.checked)}
-                className="h-4 w-4 accent-[#335441]"
+                label="Notify on disconnection"
+                onChange={setNotifyOffline}
               />
-            </label>
+            </div>
           </div>
         </DataCard>
 
@@ -180,13 +213,19 @@ export default function Settings() {
           action={<StatusBadge variant="neutral">Read-Only</StatusBadge>}
         >
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border-2 border-[#335441] bg-[#F7E5C1] p-3">
-              <span className="font-bold text-[#335441]/65">Acoustic Anomaly Threshold</span>
-              <p className="font-display mt-1 text-lg font-extrabold text-[#335441]">0.60</p>
+            <div className="rounded-xl border-2 border-[#335441] bg-[#fef7e5] p-3.5">
+              <span className="flex items-center gap-1 font-bold text-[#335441]">
+                <Lock className="h-3 w-3" />
+                Acoustic Anomaly Threshold
+              </span>
+              <p className="font-display mt-1 text-xl font-extrabold text-[#00311e]">0.60</p>
             </div>
-            <div className="rounded-xl border-2 border-[#335441] bg-[#F7E5C1] p-3">
-              <span className="font-bold text-[#335441]/65">Hold Decay Warning Slope</span>
-              <p className="font-display mt-1 text-lg font-extrabold text-[#335441]">-0.50 kPa/min</p>
+            <div className="rounded-xl border-2 border-[#335441] bg-[#fef7e5] p-3.5">
+              <span className="flex items-center gap-1 font-bold text-[#335441]">
+                <Lock className="h-3 w-3" />
+                Hold Decay Warning Slope
+              </span>
+              <p className="font-display mt-1 text-xl font-extrabold text-[#00311e]">-0.50 kPa/min</p>
             </div>
           </div>
         </DataCard>
@@ -194,17 +233,26 @@ export default function Settings() {
 
       {/* About Zephra */}
       <DataCard title="About Zephra" subtitle="Detect the invisible. Reduce the waste.">
-        <div className="flex items-start gap-3 text-xs font-medium leading-relaxed text-[#335441]/80">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#335441]" aria-hidden="true" />
-          <div className="space-y-1.5">
+        <div className="flex items-start gap-3 text-xs font-medium leading-relaxed text-[#335441]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#335441] bg-[#AAB883] text-[#00311e]">
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-2">
             <p>
-              <strong>Zephra</strong> is a low-cost compressed-air leak detection, audible-band acoustic localization
-              (4× INMP441 + GCC-PHAT), pressure-monitoring, and energy-recovery advisory prototype.
+              <strong className="text-[#00311e]">Zephra</strong> is a research-stage compressed-air leak detection,
+              audible-band localization (4× INMP441 + GCC-PHAT), and energy advisory prototype.
             </p>
-            <p>
-              This system is a research prototype / design-stage instrument. It is not a certified industrial safety
-              device, does not claim ultrasonic (40 kHz) sensing, and never performs autonomous compressor shutdown.
-            </p>
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-full border-2 border-[#335441] bg-[#fef7e5] px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]">
+                Audible Band: 60 Hz – 15 kHz
+              </span>
+              <span className="rounded-full border-2 border-[#335441] bg-[#AAB883] px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]">
+                Human Approval Required
+              </span>
+              <span className="rounded-full border-2 border-[#335441] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]">
+                Not Safety-Certified
+              </span>
+            </div>
           </div>
         </div>
       </DataCard>

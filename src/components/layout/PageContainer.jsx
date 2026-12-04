@@ -6,22 +6,15 @@ export default function PageContainer({ children }) {
   const { demoMode, selectedPlant } = useApp();
 
   return (
-    <main className="nb-dots flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-      <div className="mx-auto max-w-7xl space-y-5">
+    <main className="nb-dots flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+      <div className="mx-auto max-w-7xl space-y-6">
         {demoMode && (
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#335441] bg-[#00311e] px-4 py-2.5 text-xs font-medium text-[#335441] nb-shadow"
+            className="flex items-center gap-2 rounded-lg border border-[#335441]/30 bg-[#AAB883]/30 px-3.5 py-1.5 text-[11px] font-bold text-[#00311e]"
             role="status"
           >
-            <div className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 shrink-0 text-[#335441]" aria-hidden="true" />
-              <span>
-                <strong className="font-extrabold">Demo Mode Active:</strong> Displaying clearly labelled{' '}
-                <strong className="font-bold">Demo Data</strong> and{' '}
-                <strong className="font-bold">Illustrative Estimates</strong> for{' '}
-                <span className="font-bold underline">{selectedPlant.name}</span>. No live hardware telemetry is connected.
-              </span>
-            </div>
+            <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[#00311e]" aria-hidden="true" />
+            <span>Demo Mode • {selectedPlant.shortName} (synthetic data, no live hardware)</span>
           </div>
         )}
         {children}

@@ -23,14 +23,13 @@ export default function CameraPanel({ streamUrl = null, title = 'USB Webcam Insp
           <img src={streamUrl} alt="Live USB webcam inspection feed" className="h-56 w-full object-cover" />
         </div>
       ) : (
-        <div className="flex h-56 flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#335441] bg-[#335441] px-4 text-center text-white">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#335441] bg-[#00311e] text-[#fef7e5]">
+        <div className="flex h-56 flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#335441] bg-[#335441] px-4 text-center text-[#fef7e5]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#335441] bg-[#AAB883] text-[#00311e]">
             <CameraOff className="h-5 w-5" aria-hidden="true" />
           </div>
-          <p className="font-display mt-3 text-sm font-extrabold text-white">USB Webcam Not Connected</p>
-          <p className="mt-1 max-w-xs text-[11px] font-medium text-[#00311e]">
-            No live camera stream is attached to the backend. Connect a USB webcam to overlay candidate acoustic
-            regions onto physical fittings.
+          <p className="font-display mt-3 text-sm font-extrabold text-[#fef7e5]">No Camera Stream</p>
+          <p className="mt-1 max-w-xs text-[11px] font-medium text-[#AAB883]">
+            Connect a USB webcam to overlay candidate regions.
           </p>
         </div>
       )}

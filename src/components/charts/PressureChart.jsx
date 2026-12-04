@@ -53,35 +53,35 @@ export default function PressureChart({
   return (
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={chartData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
+        <LineChart data={chartData} margin={{ top: 12, right: 16, left: 10, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#d4d4d8" />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: '#BAE6FD', fontWeight: 600 }}
+            tick={{ fontSize: 11, fill: '#00311e', fontWeight: 700 }}
             tickLine={false}
-            axisLine={{ stroke: '#BAE6FD', strokeWidth: 2 }}
+            axisLine={{ stroke: '#335441', strokeWidth: 2 }}
             minTickGap={24}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: '#BAE6FD', fontWeight: 600 }}
+            tick={{ fontSize: 11, fill: '#00311e', fontWeight: 700 }}
             tickLine={false}
-            axisLine={{ stroke: '#BAE6FD', strokeWidth: 2 }}
+            axisLine={{ stroke: '#335441', strokeWidth: 2 }}
             domain={['auto', 'auto']}
             label={{
               value: `Pressure (${unit})`,
               angle: -90,
               position: 'insideLeft',
-              style: { fontSize: 11, fill: '#BAE6FD', fontWeight: 700 },
+              style: { fontSize: 11, fill: '#00311e', fontWeight: 700, textAnchor: 'middle' },
             }}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: '#335441',
-              border: '2px solid #BAE6FD',
+              backgroundColor: '#00311e',
+              border: '2px solid #335441',
               borderRadius: '10px',
               fontSize: '12px',
-              color: '#ffffff',
-              boxShadow: '4px 4px 0px 0px #BAE6FD',
+              color: '#fef7e5',
+              boxShadow: '4px 4px 0px 0px #335441',
             }}
             formatter={(val, name) => [`${val} ${unit}`, name]}
             labelFormatter={(label, payload) => {
@@ -89,13 +89,13 @@ export default function PressureChart({
               return item?.annotation ? `${label} — ${item.annotation}` : label;
             }}
           />
-          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px', fontWeight: 700 }} />
+          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px', fontWeight: 700, color: '#00311e' }} />
           <Line
             type="monotone"
             dataKey="baseline"
             name={`Healthy Baseline (${unit})`}
-            stroke="#335441"
-            strokeWidth={2}
+            stroke="#AAB883"
+            strokeWidth={2.5}
             strokeDasharray="6 4"
             dot={false}
           />
@@ -103,10 +103,10 @@ export default function PressureChart({
             type="monotone"
             dataKey="pressure"
             name={`Monitored Pressure (${unit})`}
-            stroke="#BAE6FD"
+            stroke="#00311e"
             strokeWidth={2.5}
             dot={false}
-            activeDot={{ r: 5, fill: '#00311e', stroke: '#BAE6FD', strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: '#AAB883', stroke: '#00311e', strokeWidth: 2 }}
           />
           {annotatedPoints.map((pt) => (
             <ReferenceDot
@@ -114,8 +114,8 @@ export default function PressureChart({
               x={pt.label}
               y={pt.pressure}
               r={5}
-              fill="#00311e"
-              stroke="#BAE6FD"
+              fill="#AAB883"
+              stroke="#00311e"
               strokeWidth={2}
             />
           ))}

@@ -1,16 +1,16 @@
 import React from 'react';
 
 const VARIANT_STYLES = {
-  success: 'bg-[#AAB883] text-[#00311e] border-[#335441]',
-  healthy: 'bg-[#AAB883] text-[#00311e] border-[#335441]',
-  verified: 'bg-[#AAB883] text-[#00311e] border-[#335441]',
-  warning: 'bg-[#00311e] text-[#fef7e5] border-[#335441]',
-  suspected: 'bg-[#00311e] text-[#fef7e5] border-[#335441]',
+  success: 'bg-[#AAB883]/45 text-[#00311e] border-[#335441]/40',
+  healthy: 'bg-[#AAB883]/45 text-[#00311e] border-[#335441]/40',
+  verified: 'bg-[#AAB883]/45 text-[#00311e] border-[#335441]/40',
+  warning: 'bg-[#00311e] text-[#fef7e5] border-[#00311e]',
+  suspected: 'bg-[#00311e] text-[#fef7e5] border-[#00311e]',
   danger: 'bg-[#335441] text-[#fef7e5] border-[#335441]',
   critical: 'bg-[#335441] text-[#fef7e5] border-[#335441]',
-  info: 'bg-white text-[#00311e] border-[#335441]',
-  demo: 'bg-[#fef7e5] text-[#00311e] border-[#335441]',
-  neutral: 'bg-[#fef7e5] text-[#335441] border-[#335441]',
+  info: 'bg-[#fef7e5] text-[#00311e] border-[#335441]/40',
+  demo: 'bg-[#fef7e5] text-[#00311e] border-[#335441]/40',
+  neutral: 'bg-[#fef7e5]/60 text-[#335441] border-[#335441]/30',
 };
 
 const DOT_STYLES = {
@@ -55,9 +55,9 @@ export default function StatusBadge({ children, variant, dot = false, className 
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${style} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${style} ${className}`}
     >
-      {dot && <span className={`h-2 w-2 rounded-full ${dotStyle}`} aria-hidden="true" />}
+      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dotStyle}`} aria-hidden="true" />}
       {children}
     </span>
   );

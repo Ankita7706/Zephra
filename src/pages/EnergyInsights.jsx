@@ -58,18 +58,14 @@ export default function EnergyInsights() {
   return (
     <div className="space-y-5">
       {/* Scope & Disclaimer Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border-2 border-[#335441] bg-[#00311e] p-4 text-xs text-[#335441] nb-shadow">
-        <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#335441]" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-display text-sm font-extrabold">
-            Illustrative Energy Advisory — Estimated Avoidable Future Electrical Consumption
-          </p>
-          <p className="font-medium leading-relaxed">
-            The bicycle-tyre prototype does not directly measure compressor electrical energy. This advisory converts
-            user-entered or metered compressor power and duty-cycle assumptions into estimated avoidable electrical
-            consumption (not recovered air or recovered heat).
-          </p>
-        </div>
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-[#335441] bg-[#AAB883] px-4 py-3 text-xs text-[#00311e] nb-shadow">
+        <Info className="h-4 w-4 shrink-0 text-[#00311e]" aria-hidden="true" />
+        <p className="font-bold">
+          Illustrative Energy Advisory •{' '}
+          <span className="font-medium">
+            Estimated avoidable electricity from user-entered inputs (not measured by the tyre prototype).
+          </span>
+        </p>
       </div>
 
       {/* Output KPI Cards */}
@@ -253,21 +249,18 @@ export default function EnergyInsights() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <DataCard title="Calculation Model & Assumptions" subtitle="Fixed-speed load/unload compressor equation">
           <div className="space-y-3 text-xs text-[#335441]/80">
-            <div className="rounded-xl border-2 border-[#335441] bg-[#335441] p-3.5 font-mono text-[11px] font-bold text-[#00311e]">
+            <div className="rounded-xl border-2 border-[#335441] bg-[#AAB883] p-3.5 font-mono text-[11px] font-bold text-[#00311e]">
               Estimated avoided energy = (Loaded Power − Unloaded Power) × (Duty Before − Duty After) × Operating Hours
             </div>
-            <ul className="list-disc space-y-1.5 pl-4 font-medium leading-relaxed">
+            <ul className="list-disc space-y-1 pl-4 font-medium">
               <li>
-                <strong>Measured vs. Assumed:</strong> In the current prototype, all compressor power, duty-cycle, and
-                tariff values above are <strong>user-entered assumptions</strong>, not metered electrical measurements.
+                <strong>Assumed inputs:</strong> Values above are user-entered assumptions, not metered readings.
               </li>
               <li>
-                <strong>Unloaded Power:</strong> For a simplified on/off compressor example, unloaded power may be
-                assumed 0 kW only when explicitly stated. Real load/unload compressors draw 20–35% power while unloaded.
+                <strong>Unloaded power:</strong> Assumed 0 kW only for simplified on/off calculation.
               </li>
               <li>
-                <strong>Terminology:</strong> Results represent estimated avoidable future electrical consumption, not
-                recovered air or recovered heat.
+                <strong>Scope:</strong> Avoidable future electricity (not recovered air or heat).
               </li>
             </ul>
           </div>
@@ -295,13 +288,13 @@ export default function EnergyInsights() {
               <span className="font-bold text-[#335441]/65">Assumed tariff</span>
               <p className="font-mono font-extrabold text-[#335441]">₹8 / kWh</p>
             </div>
-            <div className="rounded-xl border-2 border-[#335441] bg-[#00311e] px-3 py-2">
-              <span className="font-bold text-[#335441]">Illustrative energy opportunity</span>
-              <p className="font-mono font-extrabold text-[#335441]">24 kWh/day • 7,200 kWh/yr</p>
+            <div className="rounded-xl border-2 border-[#335441] bg-[#fef7e5] px-3 py-2 text-[#00311e]">
+              <span className="font-bold">Illustrative energy opportunity</span>
+              <p className="font-mono font-extrabold">24 kWh/day • 7,200 kWh/yr</p>
             </div>
-            <div className="rounded-xl border-2 border-[#335441] bg-[#00311e] px-3 py-2">
-              <span className="font-bold text-[#335441]">Illustrative annual cost opportunity</span>
-              <p className="font-mono font-extrabold text-[#335441]">₹57,600 / yr</p>
+            <div className="rounded-xl border-2 border-[#335441] bg-[#AAB883] px-3 py-2 text-[#00311e]">
+              <span className="font-bold">Illustrative annual cost opportunity</span>
+              <p className="font-mono font-extrabold">₹57,600 / yr</p>
             </div>
           </div>
         </DataCard>

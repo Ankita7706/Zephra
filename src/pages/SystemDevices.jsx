@@ -37,16 +37,10 @@ export default function SystemDevices() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#335441] bg-[#00311e] p-4 nb-shadow">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#335441]" aria-hidden="true" />
-          <div className="text-xs text-[#335441]">
-            <p className="font-display text-sm font-extrabold">Proposed Zephra Prototype Hardware Architecture</p>
-            <p className="mt-0.5 font-medium">
-              Devices are marked <strong>Demo</strong> or <strong>Offline</strong> unless a live backend heartbeat
-              confirms physical connectivity. Transparent enclosure is vented and not pressure-rated.
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#335441] bg-[#AAB883] px-4 py-3 text-[#00311e] nb-shadow">
+        <div className="flex items-center gap-2.5 text-xs font-bold">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-[#00311e]" aria-hidden="true" />
+          <span>Prototype Hardware • Marked Demo/Offline unless live heartbeat confirms.</span>
         </div>
         <button
           type="button"

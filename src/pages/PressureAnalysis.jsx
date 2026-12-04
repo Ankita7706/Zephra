@@ -163,9 +163,9 @@ export default function PressureAnalysis() {
             {annotatedEvents.map((ev) => (
               <span
                 key={`${ev.timestamp}-${ev.annotation}`}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#335441] bg-[#00311e] px-2.5 py-0.5 text-[11px] font-bold text-[#335441]"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#335441] bg-[#AAB883] px-2.5 py-0.5 text-[11px] font-bold text-[#00311e]"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#335441]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#00311e]" />
                 {ev.annotation} ({ev.label})
               </span>
             ))}
@@ -186,7 +186,7 @@ export default function PressureAnalysis() {
                 <div
                   key={item.state}
                   className={`flex items-center justify-between gap-3 rounded-xl border-2 border-[#335441] px-3.5 py-2.5 text-xs ${
-                    isActive ? 'bg-[#00311e] nb-shadow' : 'bg-white'
+                    isActive ? 'bg-[#AAB883] text-[#00311e] nb-shadow' : 'bg-white'
                   }`}
                 >
                   <div>
@@ -201,32 +201,30 @@ export default function PressureAnalysis() {
         </DataCard>
 
         <DataCard
-          title="Quantitative Flow-Rate Limitation"
-          subtitle="Prototype physical surrogate boundary"
+          title="Prototype Flow-Rate Boundary"
+          subtitle="Why SCFM / L/min is not inferred"
         >
-          <div className="space-y-3 text-xs font-medium leading-relaxed text-[#335441]/80">
-            <p className="flex items-center font-bold text-[#335441]">
-              Why Zephra does not infer volumetric air-flow rate (SCFM / L/min) here
-              <TooltipInfo
-                term="Pressure Decay"
-                explanation="Rate of pressure drop during a closed-valve hold test. Converting dP/dt into volumetric leak flow requires a rigid, known effective volume."
-              />
+          <ul className="space-y-2.5 text-xs font-medium text-[#335441]">
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00311e]" />
+              <span>
+                <strong className="text-[#00311e]">Tyre compliance:</strong> Elastic wall expansion and unknown effective
+                volume prevent quantitative flow inference from <code className="font-mono">dP/dt</code>.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00311e]" />
+              <span>
+                <strong className="text-[#00311e]">Enclosure safety:</strong> Vented, non-pressure-rated housing; never
+                puncture an inflated tyre.
+              </span>
+            </li>
+          </ul>
+          {activeSession && (
+            <p className="mt-3 text-[11px] font-bold text-[#335441]/60">
+              Session logged: {formatTimestamp(activeSession.date)}
             </p>
-            <p>
-              In the benchtop prototype, a bicycle tyre is used as a physical pneumatic surrogate. Tyre wall compliance
-              (elastic expansion/contraction with pressure) and unknown effective internal volume prevent accurate
-              quantitative air-flow inference from <code className="rounded border border-[#335441] bg-[#F7E5C1] px-1 py-0.5 font-mono">dP/dt</code> alone.
-            </p>
-            <div className="rounded-xl border-2 border-[#335441] bg-[#00311e] p-3 text-[11px] font-medium text-[#fef7e5]">
-              <strong>Safety &amp; Testbed Note:</strong> The transparent electronics enclosure is vented and not
-              pressure-rated. Never puncture an inflated tyre or bypass rated pneumatic fittings during testing.
-            </div>
-            {activeSession && (
-              <p className="text-[11px] font-bold text-[#335441]/60">
-                Active session logged: {formatTimestamp(activeSession.date)}
-              </p>
-            )}
-          </div>
+          )}
         </DataCard>
       </div>
     </div>

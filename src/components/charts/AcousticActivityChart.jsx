@@ -35,35 +35,35 @@ export default function AcousticActivityChart({
   return (
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 6 }}>
+        <AreaChart data={data} margin={{ top: 12, right: 16, left: 10, bottom: 6 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#d4d4d8" />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: '#BAE6FD', fontWeight: 600 }}
+            tick={{ fontSize: 11, fill: '#00311e', fontWeight: 700 }}
             tickLine={false}
-            axisLine={{ stroke: '#BAE6FD', strokeWidth: 2 }}
+            axisLine={{ stroke: '#335441', strokeWidth: 2 }}
             minTickGap={20}
           />
           <YAxis
             domain={[0, 1]}
-            tick={{ fontSize: 11, fill: '#BAE6FD', fontWeight: 600 }}
+            tick={{ fontSize: 11, fill: '#00311e', fontWeight: 700 }}
             tickLine={false}
-            axisLine={{ stroke: '#BAE6FD', strokeWidth: 2 }}
+            axisLine={{ stroke: '#335441', strokeWidth: 2 }}
             label={{
               value: 'Anomaly Score (0–1)',
               angle: -90,
               position: 'insideLeft',
-              style: { fontSize: 11, fill: '#BAE6FD', fontWeight: 700 },
+              style: { fontSize: 11, fill: '#00311e', fontWeight: 700, textAnchor: 'middle' },
             }}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: '#335441',
-              border: '2px solid #BAE6FD',
+              backgroundColor: '#00311e',
+              border: '2px solid #335441',
               borderRadius: '10px',
               fontSize: '12px',
-              color: '#ffffff',
-              boxShadow: '4px 4px 0px 0px #BAE6FD',
+              color: '#fef7e5',
+              boxShadow: '4px 4px 0px 0px #335441',
             }}
             formatter={(value, name) => [value, name]}
             labelFormatter={(label, payload) => {
@@ -71,22 +71,22 @@ export default function AcousticActivityChart({
               return cls ? `${label} (${cls})` : label;
             }}
           />
-          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px', fontWeight: 700 }} />
+          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px', fontWeight: 700, color: '#00311e' }} />
           <ReferenceLine
             y={0.6}
-            stroke="#BAE6FD"
+            stroke="#335441"
             strokeDasharray="4 4"
             strokeWidth={2}
-            label={{ value: 'Threshold (0.60)', position: 'insideTopRight', fill: '#BAE6FD', fontSize: 11, fontWeight: 700 }}
+            label={{ value: 'Threshold (0.60)', position: 'insideTopRight', fill: '#00311e', fontSize: 11, fontWeight: 800 }}
           />
           <Area
             type="monotone"
             dataKey="anomalyScore"
             name="Audible-Band Anomaly Score"
-            stroke="#BAE6FD"
+            stroke="#00311e"
             strokeWidth={2.5}
-            fill="#00311e"
-            fillOpacity={0.75}
+            fill="#AAB883"
+            fillOpacity={0.65}
           />
         </AreaChart>
       </ResponsiveContainer>
