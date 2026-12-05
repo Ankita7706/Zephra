@@ -224,6 +224,63 @@ export async function loadCamera(baseUrl) {
   };
 }
 
+/** Live model output. Unavailable states are reported with their reasons, never filled in. */
+export async function loadModelOutput(baseUrl) {
+  const [status, ml, inference, fusion] = await Promise.all([
+    apiRequest('/api/inference/status', { baseUrl }).catch(() => null),
+    apiRequest('/api/ml/status', { baseUrl }).catch(() => null),
+    apiRequest('/api/inference/latest', { baseUrl }).catch(() => null),
+    apiRequest('/api/fusion/latest', { baseUrl }).catch(() => null),
+  ]);
+  const acousticModel = status?.models?.acoustic;
+  const sensorModel = status?.models?.anomaly;
+  let unavailable = null;
+  if (!status) unavailable = 'Backend inference status unreachable.';
+  else if (!status.enabled) {
+    unavailable =
+      status.data_source === 'measured'
+        ? 'Model inference is off. A measured source needs an explicit measured model (measured-data training is not done) and verified four-microphone synchronization.'
+        : 'Model inference is disabled in this backend run.';
+  } else if (!inference) unavailable = 'Waiting for the first inference window (needs audio and sensor telemetry).';
+  const ac = inference?.acoustic;
+  const se = inference?.sensor;
+  return {
+    dataSource: status?.data_source || null,
+    experimental: status?.experimental ?? true,
+    running: Boolean(status?.running),
+    unavailable,
+    productionValidated: Boolean(ml?.production_validated),
+    modelDatasetSource: ml?.dataset_source || null,
+    acousticModel: acousticModel ? { loaded: acousticModel.loaded, version: acousticModel.version } : null,
+    sensorModel: sensorModel ? { loaded: sensorModel.loaded, version: sensorModel.version } : null,
+    processedAt: inference?.processed_at || null,
+    processingMs: inference?.processing_ms ?? null,
+    acoustic: ac
+      ? {
+          status: ac.status,
+          reason: ac.reason,
+          prediction: ac.prediction,
+          confidence: ac.confidence,
+          probabilities: ac.probabilities || {},
+        }
+      : null,
+    sensor: se
+      ? { status: se.status, reason: se.reason, score: se.score, threshold: se.threshold, anomaly: se.anomaly }
+      : null,
+    fusion: fusion
+      ? {
+          state: fusion.state,
+          label: FUSION_LABEL[fusion.state] || fusion.state,
+          evidenceScore: fusion.evidence_score,
+          windows: fusion.consecutive_windows,
+          alignedPressure: fusion.aligned_pressure,
+          explanation: fusion.explanation || [],
+          eventId: fusion.event_id ?? null,
+        }
+      : null,
+  };
+}
+
 export async function loadLive(baseUrl) {
   const [system, points, camera] = await Promise.all([
     apiRequest('/api/system/status', { baseUrl }),

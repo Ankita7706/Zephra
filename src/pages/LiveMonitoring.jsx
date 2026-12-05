@@ -8,6 +8,7 @@ import LoadingState from '../components/ui/LoadingState';
 import ErrorState from '../components/ui/ErrorState';
 import MicrophoneCard from '../components/monitoring/MicrophoneCard';
 import CameraPanel from '../components/monitoring/CameraPanel';
+import ModelOutputPanel from '../components/monitoring/ModelOutputPanel';
 import PressureChart from '../components/charts/PressureChart';
 import { formatPressure, formatTimestamp } from '../utils/formatters';
 
@@ -143,6 +144,7 @@ export default function LiveMonitoring() {
           camera={data?.camera || null}
           subtitle="Central array camera for visual fitting correlation"
         />
+        <ModelOutputPanel demoMode={demoMode} apiBaseUrl={apiBaseUrl} />
       </div>
 
       <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#335441] bg-white px-4 py-3 text-xs font-bold text-[#335441] nb-shadow">

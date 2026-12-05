@@ -70,3 +70,8 @@ export async function fetchSystemDevices({ demoMode, apiBaseUrl }) {
 
   return airsentry.loadDevices(apiBaseUrl);
 }
+
+export async function fetchModelOutput({ demoMode, apiBaseUrl }) {
+  if (demoMode || !apiBaseUrl) return null;
+  return airsentry.loadModelOutput(apiBaseUrl);
+}
