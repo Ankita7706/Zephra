@@ -7,7 +7,7 @@ const OVERLAY_LABEL = {
   physically_calibrated_estimate: 'Calibrated estimate · mic sync unverified until bench-validated',
 };
 
-function useRefreshedUrl(url, intervalMs = 1000) {
+function useRefreshedUrl(url, intervalMs = 500) {
   const [src, setSrc] = useState(url ? `${url}?t=${Date.now()}` : null);
   useEffect(() => {
     if (!url) {
