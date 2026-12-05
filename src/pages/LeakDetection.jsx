@@ -98,6 +98,7 @@ export default function LeakDetection() {
 
         <CameraPanel
           streamUrl={data?.cameraImageUrl || null}
+          camera={data?.camera || null}
           title="Inspection Camera Reference"
           subtitle="Visual context for candidate direction"
         />

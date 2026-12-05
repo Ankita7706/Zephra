@@ -196,10 +196,39 @@ export async function loadOverview(baseUrl, range) {
   };
 }
 
+/** Camera + localization state for the live overlay. Never fabricates an overlay. */
+export async function loadCamera(baseUrl) {
+  const [cam, loc, latest] = await Promise.all([
+    apiRequest('/api/camera/status', { baseUrl }).catch(() => null),
+    apiRequest('/api/localization/status', { baseUrl }).catch(() => null),
+    apiRequest('/api/localization/latest', { baseUrl }).catch(() => null),
+  ]);
+  const streaming = cam?.status === 'streaming';
+  const overlayOk = ['synthetic_preview', 'physically_calibrated_estimate'].includes(loc?.overlay_status);
+  return {
+    state: cam?.status || 'unavailable',
+    reason: cam?.reason || null,
+    source: cam?.source || null,
+    frameUrl: streaming ? `${baseUrl}/api/camera/frame` : null,
+    overlayUrl: streaming && overlayOk ? `${baseUrl}/api/localization/heatmap` : null,
+    overlayStatus: loc?.overlay_status || 'unavailable',
+    synchronization: loc?.synchronization || 'unverified',
+    direction: latest?.valid
+      ? {
+          azimuthDeg: latest.peak?.azimuth_deg ?? null,
+          elevationDeg: latest.peak?.elevation_deg ?? null,
+          confidence: latest.confidence ?? null,
+          dataSource: latest.data_source,
+        }
+      : null,
+  };
+}
+
 export async function loadLive(baseUrl) {
-  const [system, points] = await Promise.all([
+  const [system, points, camera] = await Promise.all([
     apiRequest('/api/system/status', { baseUrl }),
     loadPressurePoints(baseUrl, '1h'),
+    loadCamera(baseUrl),
   ]);
   const audio = system.audio || {};
   const stream = (audio.streams || [])[0];
@@ -228,7 +257,8 @@ export async function loadLive(baseUrl) {
     currentPressureKpa: last?.pressureKpa ?? null,
     channels,
     pressureSeries: points,
-    cameraStreamUrl: system.camera?.fresh ? `${baseUrl}/api/localization/heatmap` : null,
+    cameraStreamUrl: camera.overlayUrl || camera.frameUrl,
+    camera,
   };
 }
 
@@ -240,6 +270,7 @@ export async function loadLeakDetection(baseUrl) {
     events,
     channels: live.channels,
     cameraImageUrl: live.cameraStreamUrl,
+    camera: live.camera,
   };
 }
 

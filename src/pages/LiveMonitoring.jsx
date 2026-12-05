@@ -140,6 +140,7 @@ export default function LiveMonitoring() {
 
         <CameraPanel
           streamUrl={data?.cameraStreamUrl || null}
+          camera={data?.camera || null}
           subtitle="Central array camera for visual fitting correlation"
         />
       </div>
