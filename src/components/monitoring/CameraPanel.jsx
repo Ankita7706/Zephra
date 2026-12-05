@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CameraOff, Video } from 'lucide-react';
 import StatusBadge from '../ui/StatusBadge';
 
@@ -7,18 +7,94 @@ const OVERLAY_LABEL = {
   physically_calibrated_estimate: 'Calibrated estimate · mic sync unverified until bench-validated',
 };
 
-function useRefreshedUrl(url, intervalMs = 500) {
-  const [src, setSrc] = useState(url ? `${url}?t=${Date.now()}` : null);
+/** Loads the next frame as soon as the previous one has rendered (about 5-6 fps on loopback). */
+function useFrameLoop(url, active) {
+  const [src, setSrc] = useState(null);
+  const [errors, setErrors] = useState(0);
+  const timer = useRef(null);
+
+  const next = useCallback(
+    (delay) => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setSrc(`${url}?t=${Date.now()}`), delay);
+    },
+    [url]
+  );
+
   useEffect(() => {
-    if (!url) {
+    clearTimeout(timer.current);
+    setErrors(0);
+    if (!url || !active) {
       setSrc(null);
       return undefined;
     }
     setSrc(`${url}?t=${Date.now()}`);
-    const id = setInterval(() => setSrc(`${url}?t=${Date.now()}`), intervalMs);
-    return () => clearInterval(id);
-  }, [url, intervalMs]);
-  return src;
+    return () => clearTimeout(timer.current);
+  }, [url, active]);
+
+  return {
+    src,
+    errors,
+    onLoad: () => {
+      setErrors(0);
+      next(120);
+    },
+    onError: () => {
+      setErrors((n) => n + 1);
+      next(1000);
+    },
+  };
+}
+
+const SOURCE_KEY = 'zephra_camera_source';
+const BACKEND = 'backend';
+
+/** Browser camera preview (getUserMedia). Local to this browser, no overlay. */
+function useBrowserCameras() {
+  const [devices, setDevices] = useState([]);
+  const [error, setError] = useState(null);
+
+  const refresh = useCallback(async () => {
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('This browser cannot access cameras here (needs localhost or HTTPS).');
+      return;
+    }
+    try {
+      const probe = await navigator.mediaDevices.getUserMedia({ video: true });
+      probe.getTracks().forEach((t) => t.stop());
+      const all = await navigator.mediaDevices.enumerateDevices();
+      setDevices(all.filter((d) => d.kind === 'videoinput'));
+    } catch (err) {
+      setError(`Camera access failed: ${err.name}`);
+    }
+  }, []);
+
+  return { devices, error, refresh };
+}
+
+function BrowserVideo({ deviceId, onFail }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let stream;
+    let cancelled = false;
+    navigator.mediaDevices
+      .getUserMedia({ video: { deviceId: { exact: deviceId } }, audio: false })
+      .then((s) => {
+        if (cancelled) {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = s;
+        if (ref.current) ref.current.srcObject = s;
+      })
+      .catch((err) => onFail(err.name === 'NotReadableError' ? 'in use by another program (for example the backend camera)' : err.name));
+    return () => {
+      cancelled = true;
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [deviceId, onFail]);
+  return <video ref={ref} autoPlay muted playsInline className="h-56 w-full bg-black object-cover" />;
 }
 
 /** Relative azimuth dial. Shown beside the frame, never pinned onto it without a calibrated overlay. */
@@ -51,20 +127,45 @@ function AzimuthDial({ direction }) {
 }
 
 export default function CameraPanel({ streamUrl = null, camera = null, title = 'USB Webcam Inspection Feed', subtitle }) {
-  const imageUrl = camera ? camera.overlayUrl || camera.frameUrl : streamUrl;
-  const src = useRefreshedUrl(imageUrl);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [imageUrl]);
+  const backendUrl = camera ? camera.overlayUrl || camera.frameUrl : streamUrl;
+  const [source, setSource] = useState(() => {
+    try {
+      return localStorage.getItem(SOURCE_KEY) || BACKEND;
+    } catch {
+      return BACKEND;
+    }
+  });
+  const [browserError, setBrowserError] = useState(null);
+  const browser = useBrowserCameras();
+  const usingBrowser = source !== BACKEND;
+  const frames = useFrameLoop(backendUrl, !usingBrowser);
 
-  const hasOverlay = Boolean(camera?.overlayUrl);
-  const showImage = Boolean(src) && !failed;
+  const choose = (value) => {
+    setBrowserError(null);
+    setSource(value);
+    try {
+      localStorage.setItem(SOURCE_KEY, value);
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const failBrowser = useCallback((msg) => setBrowserError(msg), []);
+
+  const hasOverlay = Boolean(camera?.overlayUrl) && !usingBrowser;
+  const backendFailing = frames.errors >= 3;
+  const showBackendImage = !usingBrowser && Boolean(frames.src) && !backendFailing;
+  const showBrowserVideo = usingBrowser && !browserError;
+  const showImage = showBackendImage || showBrowserVideo;
   const status = !showImage
     ? 'No Camera Stream'
+    : usingBrowser
+    ? 'Browser Preview · No Overlay'
     : hasOverlay
     ? 'Overlay Active'
     : camera
     ? 'Frame Only · No Overlay'
     : 'Stream Active';
+  const knownIds = browser.devices.map((d) => d.deviceId);
 
   return (
     <div className="rounded-2xl border-2 border-[#335441] bg-white p-4 nb-shadow">
@@ -76,16 +177,49 @@ export default function CameraPanel({ streamUrl = null, camera = null, title = '
             {subtitle && <p className="text-[11px] font-medium text-[#335441]/65">{subtitle}</p>}
           </div>
         </div>
-        <StatusBadge variant={showImage ? (camera && !hasOverlay ? 'warning' : 'success') : 'neutral'}>{status}</StatusBadge>
+        <StatusBadge variant={showImage ? (hasOverlay ? 'success' : 'warning') : 'neutral'}>{status}</StatusBadge>
       </div>
 
-      {showImage ? (
+      <div className="mb-3 flex items-center gap-2">
+        <label className="sr-only" htmlFor="camera-source">
+          Camera source
+        </label>
+        <select
+          id="camera-source"
+          value={source}
+          onChange={(e) => choose(e.target.value)}
+          className="min-w-0 flex-1 rounded-lg border-2 border-[#335441] bg-[#fef7e5] px-2 py-1.5 text-xs font-bold text-[#335441]"
+        >
+          <option value={BACKEND}>Backend camera{camera?.source ? ` (${camera.source})` : ''}</option>
+          {browser.devices.map((d, i) => (
+            <option key={d.deviceId} value={d.deviceId}>
+              {d.label || `Browser camera ${i + 1}`}
+            </option>
+          ))}
+          {usingBrowser && !knownIds.includes(source) && <option value={source}>Saved browser camera</option>}
+        </select>
+        <button
+          type="button"
+          onClick={browser.refresh}
+          className="shrink-0 rounded-lg border-2 border-[#335441] bg-[#AAB883] px-2.5 py-1.5 text-xs font-extrabold text-[#00311e]"
+        >
+          Detect cameras
+        </button>
+      </div>
+      {browser.error && <p className="mb-2 text-[11px] font-medium text-[#9a3412]">{browser.error}</p>}
+
+      {showBrowserVideo ? (
+        <div className="overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
+          <BrowserVideo key={source} deviceId={source} onFail={failBrowser} />
+        </div>
+      ) : showBackendImage ? (
         <div className="overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
           <img
-            src={src}
+            src={frames.src}
             alt={hasOverlay ? 'Camera frame with direction overlay' : 'Live camera frame'}
             className="h-56 w-full object-cover"
-            onError={() => setFailed(true)}
+            onLoad={frames.onLoad}
+            onError={frames.onError}
           />
         </div>
       ) : (
@@ -95,7 +229,11 @@ export default function CameraPanel({ streamUrl = null, camera = null, title = '
           </div>
           <p className="font-display mt-3 text-sm font-extrabold text-[#fef7e5]">No Camera Stream</p>
           <p className="mt-1 max-w-xs text-[11px] font-medium text-[#AAB883]">
-            {camera?.reason ? `Backend: ${camera.reason.replace(/_/g, ' ')}.` : 'Connect a USB webcam to overlay candidate regions.'}
+            {usingBrowser
+              ? `This camera is ${browserError}. Pick the backend camera or another device.`
+              : camera?.reason
+              ? `Backend: ${camera.reason.replace(/_/g, ' ')}.`
+              : 'Backend camera unreachable. Check the API URL and that the backend is running.'}
           </p>
         </div>
       )}
@@ -103,7 +241,9 @@ export default function CameraPanel({ streamUrl = null, camera = null, title = '
       {camera && (
         <div className="mt-3 space-y-2">
           <p className="text-[11px] font-medium text-[#335441]/80">
-            {hasOverlay
+            {usingBrowser
+              ? 'Live video from this browser. No direction overlay on a browser camera; the backend camera is the one used for localization.'
+              : hasOverlay
               ? OVERLAY_LABEL[camera.overlayStatus] || camera.overlayStatus
               : `No overlay: ${String(camera.overlayStatus).replace(/_/g, ' ')}. The direction is not drawn on the image unless the backend accepts a calibrated camera for this data source.`}
           </p>
