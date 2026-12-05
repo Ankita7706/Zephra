@@ -1,12 +1,5 @@
-import { apiRequest } from './api';
+import { loadEvents, patchMaintenance } from './airsentryAdapter';
 import { DEMO_LEAK_EVENTS } from '../data/demoData';
-
-/**
- * Expected backend contracts:
- * - GET /api/maintenance/logs -> { logs: [...] }
- * - PATCH /api/maintenance/logs/:id -> { log: {...} }
- * - POST /api/maintenance/logs/:id/retest -> { log: {...} }
- */
 
 export const MAINTENANCE_STATUSES = [
   'New',
@@ -27,15 +20,10 @@ export async function fetchMaintenanceLogs({ demoMode, apiBaseUrl }) {
     };
   }
 
-  const data = await apiRequest('/api/maintenance/logs', { baseUrl: apiBaseUrl });
-  return {
-    isDemo: false,
-    persisted: true,
-    logs: data?.logs || [],
-  };
+  return { isDemo: false, persisted: true, logs: await loadEvents(apiBaseUrl) };
 }
 
-export async function updateMaintenanceLog({ demoMode, apiBaseUrl, id, patch }) {
+export async function updateMaintenanceLog({ demoMode, apiBaseUrl, id, patch, version }) {
   if (demoMode || !apiBaseUrl) {
     return {
       isDemo: true,
@@ -45,9 +33,5 @@ export async function updateMaintenanceLog({ demoMode, apiBaseUrl, id, patch }) 
     };
   }
 
-  return apiRequest(`/api/maintenance/logs/${encodeURIComponent(id)}`, {
-    baseUrl: apiBaseUrl,
-    method: 'PATCH',
-    body: patch,
-  });
+  return patchMaintenance(apiBaseUrl, id, patch, version);
 }

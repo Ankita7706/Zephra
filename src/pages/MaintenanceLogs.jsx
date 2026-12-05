@@ -107,6 +107,7 @@ export default function MaintenanceLogs() {
         apiBaseUrl,
         id: activeLog.id,
         patch,
+        version: activeLog.version,
       });
 
       setMaintenanceLogs((prev) =>

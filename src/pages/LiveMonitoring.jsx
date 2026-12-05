@@ -133,13 +133,14 @@ export default function LiveMonitoring() {
           className="lg:col-span-2"
           title={`Live Pressure Trend (${pressureUnit})`}
           subtitle={`Current reading: ${formatPressure(data?.currentPressureKpa, pressureUnit)}`}
-          action={<StatusBadge variant={isDemo ? 'info' : 'success'}>{isDemo ? 'Demo Data' : 'Live'}</StatusBadge>}
+          action={<StatusBadge variant={isDemo ? 'info' : 'success'}>{isDemo ? 'Demo Data' : data?.dataSource === 'simulated' ? 'Simulated (backend)' : 'Live'}</StatusBadge>}
         >
           <PressureChart data={demoSessionActive ? data?.pressureSeries || [] : []} unit={pressureUnit} height={240} />
         </DataCard>
 
         <CameraPanel
           streamUrl={data?.cameraStreamUrl || null}
+          camera={data?.camera || null}
           subtitle="Central array camera for visual fitting correlation"
         />
       </div>

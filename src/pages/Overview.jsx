@@ -87,7 +87,7 @@ export default function Overview() {
           title="Status"
           value={status.overallState || 'Normal'}
           subtitle={formatRelativeTime(status.lastDataReceived)}
-          badge={isDemo ? 'Demo' : 'Live'}
+          badge={isDemo ? 'Demo' : data?.dataSource === 'simulated' ? 'Simulated' : 'Live'}
           badgeVariant={isDemo ? 'info' : 'success'}
           icon={Activity}
           accent={status.overallState === 'Normal' ? 'emerald' : 'amber'}
@@ -105,7 +105,7 @@ export default function Overview() {
           title="Pressure"
           value={formatPressure(status.currentPressureKpa, pressureUnit)}
           subtitle={`Ref: ${formatPressure(status.baselinePressureKpa, pressureUnit)}`}
-          badge={isDemo ? 'Demo' : 'Live'}
+          badge={isDemo ? 'Demo' : data?.dataSource === 'simulated' ? 'Simulated' : 'Live'}
           badgeVariant={isDemo ? 'info' : 'neutral'}
           icon={Gauge}
           accent="cyan"
@@ -132,7 +132,7 @@ export default function Overview() {
           title="Devices"
           value={isDemo ? `${status.devicesDemoCount} Demo` : `${status.devicesOnline} Online`}
           subtitle={`${status.devicesTotalConfigured || 8} total`}
-          badge={isDemo ? 'Demo' : 'Live'}
+          badge={isDemo ? 'Demo' : data?.dataSource === 'simulated' ? 'Simulated' : 'Live'}
           badgeVariant={isDemo ? 'info' : 'success'}
           icon={Cpu}
           accent="slate"
