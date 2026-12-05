@@ -1,12 +1,16 @@
 {
   "name": "zephraa",
   "version": "1.0.0",
-  "description": "Zephra — Compressed-air leak detection, acoustic localization, pressure monitoring, and energy-recovery advisory frontend",
+  "description": "Zephra \u2014 Compressed-air leak detection, acoustic localization, pressure monitoring, and energy-recovery advisory frontend",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",
@@ -16,9 +20,19 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,3 +1,4 @@
+import LiveHardwareStrip from '../components/monitoring/LiveHardwareStrip';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -81,6 +82,7 @@ export default function Overview() {
 
   return (
     <div className="space-y-5">
+      {!demoMode && <LiveHardwareStrip />}
       {/* Summary KPI Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard

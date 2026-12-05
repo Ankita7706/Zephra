@@ -86,3 +86,7 @@
   background: #354024;
   border: 1px solid #4C3D19;
 }
+/* Dark theme: invert the whole app, then restore media so photographs, the camera feed and heatmaps keep true colour. */
+html.dark { background: #0b0f0d; color-scheme: dark; }
+html.dark #root { filter: invert(0.93) hue-rotate(180deg); min-height: 100vh; }
+html.dark img, html.dark video, html.dark canvas, html.dark .keep-colors { filter: invert(1) hue-rotate(180deg); }
