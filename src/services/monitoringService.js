@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import * as airsentry from './airsentryAdapter';
 import {
   DEMO_ACOUSTIC_SERIES,
   DEMO_DEVICES,
@@ -9,13 +9,7 @@ import {
   generatePressureSeries,
 } from '../data/demoData';
 
-/**
- * Expected backend contracts when API is connected:
- * - GET /api/monitoring/status -> { overallState, lastDataReceived, currentPressureKpa, baselinePressureKpa, ... }
- * - GET /api/monitoring/pressure?range=1h -> { points: [...], unit: 'kPa', decayRateKpaPerMin }
- * - GET /api/monitoring/acoustic -> { points: [...], channels: [...] }
- * - GET /api/devices -> { devices: [...] }
- */
+/** Live data comes from the AirSentry backend through airsentryAdapter.js. */
 
 export async function fetchOverviewSnapshot({ demoMode, apiBaseUrl, range = '1h' }) {
   if (demoMode || !apiBaseUrl) {
@@ -29,21 +23,7 @@ export async function fetchOverviewSnapshot({ demoMode, apiBaseUrl, range = '1h'
     };
   }
 
-  const [status, pressure, acoustic, activity] = await Promise.all([
-    apiRequest('/api/monitoring/status', { baseUrl: apiBaseUrl }),
-    apiRequest(`/api/monitoring/pressure?range=${encodeURIComponent(range)}`, { baseUrl: apiBaseUrl }),
-    apiRequest('/api/monitoring/acoustic', { baseUrl: apiBaseUrl }),
-    apiRequest('/api/activity/recent', { baseUrl: apiBaseUrl }),
-  ]);
-
-  return {
-    isDemo: false,
-    supportsHardwareControl: Boolean(status?.supportsHardwareControl),
-    status,
-    pressureSeries: pressure?.points || [],
-    acousticSeries: acoustic?.points || [],
-    recentActivity: activity?.items || [],
-  };
+  return airsentry.loadOverview(apiBaseUrl, range);
 }
 
 export async function fetchLiveMonitoring({ demoMode, apiBaseUrl }) {
@@ -61,13 +41,7 @@ export async function fetchLiveMonitoring({ demoMode, apiBaseUrl }) {
     };
   }
 
-  const data = await apiRequest('/api/monitoring/live', { baseUrl: apiBaseUrl });
-  return {
-    isDemo: false,
-    supportsSessionControl: Boolean(data?.supportsSessionControl),
-    connectionState: data?.connectionState || 'Online',
-    ...data,
-  };
+  return airsentry.loadLive(apiBaseUrl);
 }
 
 export async function fetchPressureAnalysis({ demoMode, apiBaseUrl, range = '1h', sessionId = 'sess-hold-01' }) {
@@ -83,10 +57,7 @@ export async function fetchPressureAnalysis({ demoMode, apiBaseUrl, range = '1h'
     };
   }
 
-  return apiRequest(
-    `/api/pressure/analysis?range=${encodeURIComponent(range)}&sessionId=${encodeURIComponent(sessionId)}`,
-    { baseUrl: apiBaseUrl }
-  );
+  return airsentry.loadPressureAnalysis(apiBaseUrl, range);
 }
 
 export async function fetchSystemDevices({ demoMode, apiBaseUrl }) {
@@ -97,9 +68,5 @@ export async function fetchSystemDevices({ demoMode, apiBaseUrl }) {
     };
   }
 
-  const data = await apiRequest('/api/devices', { baseUrl: apiBaseUrl });
-  return {
-    isDemo: false,
-    devices: data?.devices || [],
-  };
+  return airsentry.loadDevices(apiBaseUrl);
 }

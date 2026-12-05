@@ -68,7 +68,7 @@ export default function LeakDetection() {
         <DataCard
           title="2D Localization Plane"
           subtitle="Candidate direction / region estimate"
-          action={<StatusBadge variant={isDemo ? 'info' : 'success'}>{isDemo ? 'Demo Data' : 'Live'}</StatusBadge>}
+          action={<StatusBadge variant={isDemo ? 'info' : 'success'}>{isDemo ? 'Demo Data' : data?.dataSource === 'simulated' ? 'Simulated (backend)' : 'Live'}</StatusBadge>}
         >
           <LocalizationHeatmap selectedEvent={selectedEvent} />
         </DataCard>
