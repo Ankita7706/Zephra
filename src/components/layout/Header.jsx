@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import StatusBadge from '../ui/StatusBadge';
+import ThemeToggle from '../ui/ThemeToggle';
 import { formatRelativeTime } from '../../utils/formatters';
 
 const QUICK_PAGES = [
@@ -27,6 +28,12 @@ const QUICK_PAGES = [
   { to: '/energy', label: 'Energy Insights', group: 'Operations' },
   { to: '/maintenance', label: 'Maintenance Logs', group: 'Operations' },
   { to: '/devices', label: 'System Devices', group: 'Operations' },
+  { to: '/thermal', label: 'Thermal Monitoring', group: 'Monitoring' },
+  { to: '/acoustics', label: 'Acoustic Analytics', group: 'Monitoring' },
+  { to: '/sensors', label: 'Sensor Monitoring', group: 'Monitoring' },
+  { to: '/hardware', label: 'Hardware Diagnostics', group: 'Operations' },
+  { to: '/ml', label: 'Machine Learning', group: 'Operations' },
+  { to: '/datasets', label: 'Dataset Management', group: 'Operations' },
   { to: '/settings', label: 'Settings', group: 'Operations' },
 ];
 
@@ -218,6 +225,8 @@ export default function Header({ title, description, onOpenMobileMenu }) {
             <StatusBadge variant={badgeVariant} dot className="hidden md:inline-flex h-9 px-3">
               {connectionStatus}
             </StatusBadge>
+
+            <ThemeToggle />
 
             {/* Notifications Dropdown */}
             <div className="relative" ref={notifRef}>

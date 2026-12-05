@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "allowJs": true, "checkJs": true, "strict": false, "noImplicitAny": false, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "jsx": "react-jsx", "skipLibCheck": true, "types": ["vite/client"], "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "include": ["src/services/hardwareService.js", "src/hooks/*.js"]
+}

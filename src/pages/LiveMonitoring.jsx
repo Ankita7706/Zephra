@@ -11,6 +11,8 @@ import CameraPanel from '../components/monitoring/CameraPanel';
 import ModelOutputPanel from '../components/monitoring/ModelOutputPanel';
 import PressureChart from '../components/charts/PressureChart';
 import { formatPressure, formatTimestamp } from '../utils/formatters';
+import usePolling from '../hooks/usePolling';
+import { backendConfigured, fetchAudioStatus, fetchHardware, fetchThermal } from '../services/hardwareService';
 
 const POSSIBLE_STATES = [
   'Normal',
@@ -27,6 +29,10 @@ export default function LiveMonitoring() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [demoSessionActive, setDemoSessionActive] = useState(true);
+  const live = !demoMode && backendConfigured();
+  const thermal = usePolling((o) => (live ? fetchThermal(o) : Promise.resolve(null)), 2000, [live]);
+  const hardware = usePolling((o) => (live ? fetchHardware(o) : Promise.resolve(null)), 3000, [live]);
+  const audio = usePolling((o) => (live ? fetchAudioStatus(o) : Promise.resolve(null)), 5000, [live]);
 
   const loadLive = useCallback(async () => {
     setLoading(true);
@@ -143,6 +149,9 @@ export default function LiveMonitoring() {
           streamUrl={data?.cameraStreamUrl || null}
           camera={data?.camera || null}
           subtitle="Central array camera for visual fitting correlation"
+          thermal={live ? thermal.data : null}
+          hardwareCamera={live ? hardware.data?.components?.find((c) => c.id === 'camera') : null}
+          micSync={live ? audio.data?.physical_mic_sync : null}
         />
         <ModelOutputPanel demoMode={demoMode} apiBaseUrl={apiBaseUrl} />
       </div>

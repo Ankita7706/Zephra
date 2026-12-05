@@ -1,3 +1,4 @@
+import BackendModeCard from '../components/hardware/BackendModeCard';
 import React, { useState } from 'react';
 import { Save, ShieldCheck, Server, Lock, Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -70,6 +71,8 @@ export default function Settings() {
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Plant & Units */}
+        <BackendModeCard />
+
         <DataCard title="Plant, Units & Energy Tariff" subtitle="Display preferences for this operator session">
           <div className="space-y-4 text-xs">
             <div className="rounded-xl border-2 border-[#335441] bg-[#AAB883] p-3.5 text-[#00311e]">

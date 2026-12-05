@@ -15,6 +15,7 @@ export class ApiError extends Error {
   }
 }
 
+/** @param {string} endpoint @param {{baseUrl?:string, method?:string, body?:any, signal?:AbortSignal}} [options] */
 export async function apiRequest(endpoint, { baseUrl = DEFAULT_API_BASE_URL, method = 'GET', body = null, signal } = {}) {
   if (!baseUrl) {
     throw new ApiError('No backend API base URL configured.', null, endpoint);

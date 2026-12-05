@@ -126,7 +126,20 @@ function AzimuthDial({ direction }) {
   );
 }
 
-export default function CameraPanel({ streamUrl = null, camera = null, title = 'USB Webcam Inspection Feed', subtitle }) {
+/** Point-temperature tag. One DS18B20 reading at one location: NOT a thermal image and not tied to a position in the frame. */
+function TemperatureTag({ thermal }) {
+  if (!thermal) return null;
+  const has = thermal.current_c != null && thermal.state !== 'stale';
+  return (
+    <div className="pointer-events-none absolute right-2 top-2 rounded-lg border-2 border-[#335441] bg-[#fef7e5]/95 px-2 py-1 text-[11px] font-extrabold text-[#00311e]" data-testid="temperature-tag">
+      {has ? `${thermal.current_c.toFixed(1)} °C` : 'temperature unavailable'}
+      {has && thermal.delta_c != null ? ` · ΔT ${thermal.delta_c >= 0 ? '+' : ''}${thermal.delta_c.toFixed(1)}` : ''}
+      <span className="block text-[9px] font-bold text-[#335441]/80">DS18B20 point reading, not thermal imaging</span>
+    </div>
+  );
+}
+
+export default function CameraPanel({ streamUrl = null, camera = null, title = 'USB Webcam Inspection Feed', subtitle, thermal = null, hardwareCamera = null, micSync = null }) {
   const backendUrl = camera ? camera.overlayUrl || camera.frameUrl : streamUrl;
   const [source, setSource] = useState(() => {
     try {
@@ -209,11 +222,13 @@ export default function CameraPanel({ streamUrl = null, camera = null, title = '
       {browser.error && <p className="mb-2 text-[11px] font-medium text-[#9a3412]">{browser.error}</p>}
 
       {showBrowserVideo ? (
-        <div className="overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
+        <div className="relative overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
           <BrowserVideo key={source} deviceId={source} onFail={failBrowser} />
+          <TemperatureTag thermal={thermal} />
         </div>
       ) : showBackendImage ? (
-        <div className="overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
+        <div className="relative overflow-hidden rounded-xl border-2 border-[#335441] bg-[#335441]">
+          <TemperatureTag thermal={thermal} />
           <img
             src={frames.src}
             alt={hasOverlay ? 'Camera frame with direction overlay' : 'Live camera frame'}
@@ -236,6 +251,19 @@ export default function CameraPanel({ streamUrl = null, camera = null, title = '
               : 'Backend camera unreachable. Check the API URL and that the backend is running.'}
           </p>
         </div>
+      )}
+
+      {(hardwareCamera || micSync) && (
+        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]" data-testid="camera-status">
+          <dt className="font-bold text-[#335441]">Measured FPS</dt>
+          <dd>{hardwareCamera?.measured_fps != null ? hardwareCamera.measured_fps : '—'}{hardwareCamera?.requested?.fps ? ` (requested ${hardwareCamera.requested.fps})` : ''}</dd>
+          <dt className="font-bold text-[#335441]">Frame size</dt>
+          <dd>{hardwareCamera?.actual ? `${hardwareCamera.actual.width}×${hardwareCamera.actual.height}` : '—'}</dd>
+          <dt className="font-bold text-[#335441]">Camera calibration</dt>
+          <dd>{hardwareCamera?.calibration?.status || '—'}</dd>
+          <dt className="font-bold text-[#335441]">Microphone sync</dt>
+          <dd>{micSync || 'unverified'}</dd>
+        </dl>
       )}
 
       {camera && (
